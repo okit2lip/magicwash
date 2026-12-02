@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Волшебная стирка · Диаграмма Спагетти</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(160deg, #e8f0f5 0%, #d4e4ed 40%, #c5dbe8 100%);
+            color: #3a4a5a;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before {
+            width: 500px; height: 500px;
+            background: #b8d4e3;
+            top: -100px; left: -100px;
+        }
+        body::after {
+            width: 600px; height: 600px;
+            background: #f5d5c8;
+            bottom: -200px; right: -150px;
+        }
+
+        /* ===== ТИТУЛЬНЫЙ ЛИСТ ===== */
+        .title-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, #d4e9f5 0%, #e8d5f0 40%, #f5dfd0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .title-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .title-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            box-shadow: inset -6px -6px 14px rgba(255,255,255,0.7), inset 6px 6px 14px rgba(100,150,200,0.15);
+            animation: titleFloat 8s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes titleFloat {
+            0%,100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.06); }
+        }
+
+        .title-emoji {
+            font-size: 6rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+            animation: titleBounce 2.4s infinite ease-in-out;
+            z-index: 2;
+        }
+        @keyframes titleBounce {
+            0%,100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-14px) rotate(3deg); }
+        }
+
+        .title-name {
+            font-size: 4.2rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 3px;
+            text-shadow: 0 4px 0 #7fa8c4, 0 8px 0 rgba(91,138,168,0.5), 0 12px 20px rgba(0,0,0,0.25);
+            margin-bottom: 40px;
+            z-index: 2;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .title-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            z-index: 2;
+        }
+
+        .start-btn {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            background: linear-gradient(180deg, #7fc8a0 0%, #4ca878 100%);
+            border: none;
+            border-radius: 60px;
+            padding: 20px 70px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #357a56, 0 14px 25px rgba(53,122,86,0.4);
+            transition: all 0.12s ease;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+            animation: startPulse 2s infinite ease-in-out;
+        }
+
+        @keyframes startPulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 11px 0 #357a56, 0 18px 30px rgba(53,122,86,0.45);
+        }
+
+        .start-btn:active {
+            transform: translateY(6px) scale(1.02);
+            box-shadow: 0 2px 0 #357a56, 0 6px 12px rgba(53,122,86,0.3);
+        }
+
+        .title-fullscreen-btn {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #5b7a8f;
+            background: rgba(255,255,255,0.75);
+            border: 2px solid rgba(255,255,255,0.9);
+            border-radius: 40px;
+            padding: 12px 32px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(120,150,180,0.35), 0 6px 14px rgba(0,0,0,0.1);
+            transition: all 0.12s ease;
+        }
+
+        .title-fullscreen-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(120,150,180,0.35), 0 10px 18px rgba(0,0,0,0.15);
+            background: rgba(255,255,255,0.9);
+        }
+
+        /* ===== СЛАЙД СО СКАЗКОЙ ===== */
+        .story-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, #f5e6d3 0%, #f0d9c0 50%, #e8d0b8 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 90;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .story-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .story-screen-inner {
+            max-width: 860px;
+            width: 100%;
+            background: rgba(255, 253, 248, 0.95);
+            border-radius: 40px;
+            padding: 36px 44px;
+            box-shadow: 0 20px 50px rgba(120, 90, 60, 0.2);
+            border: 3px solid #e8d5c0;
+            position: relative;
+        }
+
+        .story-screen-inner::before {
+            content: '📖';
+            position: absolute;
+            top: -22px;
+            left: 40px;
+            font-size: 2.6rem;
+            background: #fffdf8;
+            padding: 0 12px;
+            border-radius: 50%;
+        }
+
+        .story-screen h2 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #8b6b4a;
+            text-align: center;
+            margin-bottom: 22px;
+            letter-spacing: 1px;
+        }
+
+        .story-screen p {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            color: #5a4a3a;
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        .story-screen p:last-of-type {
+            font-style: italic;
+            color: #7a6a5a;
+            text-align: center;
+            font-weight: 700;
+            padding-top: 14px;
+            border-top: 1px dashed #d5c4b0;
+            margin-top: 18px;
+        }
+
+        .story-btn {
+            display: block;
+            margin: 30px auto 0;
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            background: linear-gradient(180deg, #7fc8a0 0%, #4ca878 100%);
+            border: none;
+            border-radius: 60px;
+            padding: 18px 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #357a56, 0 14px 25px rgba(53,122,86,0.4);
+            transition: all 0.12s ease;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+        }
+
+        .story-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 11px 0 #357a56, 0 18px 30px rgba(53,122,86,0.45);
+        }
+
+        .story-btn:active {
+            transform: translateY(6px) scale(1.02);
+            box-shadow: 0 2px 0 #357a56, 0 6px 12px rgba(53,122,86,0.3);
+        }
+
+        /* ===== ИГРА ===== */
+        .game-container {
+            position: relative;
+            z-index: 2;
+            width: 96vw;
+            max-width: 1500px;
+            height: 96vh;
+            background: rgba(255, 253, 248, 0.94);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(80, 110, 140, 0.18), 0 0 0 1px rgba(255,255,255,0.8);
+            padding: 14px 20px 16px;
+            border: 1px solid rgba(255,255,255,0.9);
+            opacity: 0;
+            transition: opacity 0.8s ease 0.2s;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .game-container.visible {
+            opacity: 1;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #5b7a8f;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            text-shadow: 0 2px 0 rgba(255,255,255,0.9);
+            flex-shrink: 0;
+        }
+
+        .subhead {
+            display: block;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #8ba3b5;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .round-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #eef4f8 0%, #e0ebf2 100%);
+            padding: 6px 16px 6px 20px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+            border: 2px solid #c8dae5;
+            box-shadow: 0 4px 10px rgba(140,170,190,0.12);
+            gap: 14px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .round-badge span {
+            background: linear-gradient(180deg, #7fa8c4, #5b8aa8);
+            color: #fff;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-weight: 900;
+            font-size: 1rem;
+            box-shadow: 0 3px 8px rgba(91,138,168,0.35);
+            letter-spacing: 0.5px;
+        }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, #f5c9b8, #e8a893);
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(200,140,120,0.3);
+        }
+
+        .timer-box .time {
+            background: rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        .scene {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .play-area {
+            flex: 1 1 40%;
+            min-height: 0;
+            background: linear-gradient(160deg, #f0f7f4 0%, #e2efe9 100%);
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow: inset 0 0 0 2px #d0e5db, 0 8px 20px rgba(120,160,140,0.12);
+            border: 1px solid #d8ebe2;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .diagram-title {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #5a7a8a;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #cde3d8;
+            flex-shrink: 0;
+        }
+
+        .diagram-canvas {
+            flex: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+            border-radius: 14px;
+            padding: 6px;
+            border: 2px solid #d0e5db;
+            box-shadow: inset 0 2px 8px rgba(140,180,160,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        canvas#spaghettiCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #fdfefd;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .card-pool {
+            flex: 1 1 60%;
+            min-height: 0;
+            background: linear-gradient(160deg, #fdf6ee 0%, #f5ebe0 100%);
+            border-radius: 24px;
+            padding: 12px 14px 14px;
+            border: 2px solid #e8d5c0;
+            box-shadow: 0 8px 20px rgba(180,150,120,0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .card-pool h3 {
+            text-align: center;
+            color: #8b6b4a;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding-bottom: 6px;
+            border-bottom: 2px dashed #e0cdb8;
+            flex-shrink: 0;
+        }
+
+        .cards-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 10px;
+            padding: 2px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .step-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fafcfb 100%);
+            border: 2px solid #c8dae5;
+            border-radius: 14px;
+            padding: 4px;
+            box-shadow: 0 4px 10px rgba(140,170,190,0.12);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6);
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(140,170,190,0.2);
+            border-color: #a8c8d8;
+        }
+
+        .step-card.selected {
+            background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 100%);
+            border-color: #e8b84a;
+            box-shadow: 0 4px 12px rgba(232,184,74,0.3), 0 0 0 3px rgba(255,235,150,0.4);
+        }
+
+        .step-card.loss {
+            background: linear-gradient(180deg, #fde8e8 0%, #f5d0d0 100%);
+            border-color: #d99a9a;
+            opacity: 0.85;
+        }
+
+        .step-card.loss::after {
+            content: '❌';
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+
+        .step-card.fade-out {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+
+        /* ===== РАУНД 3 ===== */
+        .sort-area {
+            flex: 1;
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 14px;
+            justify-content: center;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .room-card {
+            flex: 1 1 50%;
+            border-radius: 24px;
+            padding: 14px 14px 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .room-bathroom {
+            background: linear-gradient(180deg, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
+            border: 3px solid #64b5f6;
+        }
+
+        .room-bathroom::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 55%;
+            background: repeating-linear-gradient(90deg,
+                rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 30px,
+                rgba(200,230,255,0.4) 30px, rgba(200,230,255,0.4) 60px);
+            pointer-events: none;
+        }
+
+        .room-bathroom::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 45%;
+            background: repeating-linear-gradient(45deg,
+                #90caf9 0px, #90caf9 20px, #bbdefb 20px, #bbdefb 40px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .room-dryer {
+            background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 50%, #ffe082 100%);
+            border: 3px solid #ffb74d;
+        }
+
+        .room-dryer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 55%;
+            background: repeating-linear-gradient(0deg,
+                rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 30px,
+                rgba(255,230,180,0.4) 30px, rgba(255,230,180,0.4) 60px);
+            pointer-events: none;
+        }
+
+        .room-dryer::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 45%;
+            background: repeating-linear-gradient(-45deg,
+                #ffe082 0px, #ffe082 20px, #ffecb3 20px, #ffecb3 40px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .room-card h3 {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 3px dashed rgba(255,255,255,0.8);
+            flex-shrink: 0;
+        }
+
+        .room-bathroom h3 { color: #0d47a1; }
+        .room-dryer h3 { color: #e65100; }
+
+        .room-content { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; }
+
+        .washing-machine {
+            position: relative;
+            width: 150px;
+            height: 140px;
+            background: linear-gradient(180deg, #fafafa 0%, #e0e0e0 100%);
+            border-radius: 14px 14px 10px 10px;
+            border: 3px solid #b0bec5;
+            box-shadow: 0 7px 0 #90a4ae, 0 10px 18px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 8px 6px;
+            margin: 0 auto 10px;
+            flex-shrink: 0;
+        }
+
+        .washing-machine .machine-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px 6px;
+            border-bottom: 2px solid #cfd8dc;
+        }
+
+        .washing-machine .machine-drawer {
+            width: 40px; height: 8px;
+            background: #cfd8dc;
+            border-radius: 3px;
+        }
+
+        .washing-machine .machine-knob {
+            width: 13px; height: 13px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #90a4ae, #546e7a);
+        }
+
+        .washing-machine .machine-drum {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #ffffff 0%, #b0bec5 60%, #78909c 100%);
+            border: 3px solid #90a4ae;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .washing-machine .machine-drum::before {
+            content: '';
+            position: absolute;
+            width: 65px; height: 65px;
+            border-radius: 50%;
+            border: 2px dashed #b0bec5;
+            animation: spin 8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .washing-machine .machine-label {
+            margin-top: 3px;
+            font-size: 0.55rem;
+            font-weight: 800;
+            color: #78909c;
+            letter-spacing: 1px;
+        }
+
+        .slot {
+            background: rgba(255,255,255,0.85);
+            border: 3px dashed rgba(255,255,255,0.95);
+            border-radius: 14px;
+            padding: 8px 6px;
+            text-align: center;
+            min-width: 80px;
+            min-height: 75px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #6d8a9a;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .slot .slot-hint {
+            font-size: 1.3rem;
+            opacity: 0.5;
+            margin-bottom: 2px;
+        }
+
+        .slot .slot-label {
+            font-size: 0.6rem;
+            line-height: 1.15;
+        }
+
+        .slot.filled {
+            background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 3px solid #66bb6a;
+            color: #2e7d32;
+            cursor: default;
+        }
+
+        .slot.filled .slot-hint { opacity: 1; }
+
+        .slot.wrong {
+            background: #fde8e8;
+            border-color: #e57373;
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .slots-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .items-pool {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            flex: 1;
+            align-content: center;
+        }
+
+        .item-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fafcfb 100%);
+            border: 2px solid #c8dae5;
+            border-radius: 16px;
+            padding: 10px 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #3a5a6a;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 10px rgba(140,170,190,0.12);
+        }
+
+        .item-card .item-emoji {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(140,170,190,0.2);
+            border-color: #a8c8d8;
+        }
+
+        .item-card.selected {
+            background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 100%);
+            border-color: #e8b84a;
+            box-shadow: 0 4px 12px rgba(232,184,74,0.3), 0 0 0 3px rgba(255,235,150,0.4);
+        }
+
+        .items-block {
+            flex: 1 1 100%;
+            background: linear-gradient(160deg, #f0f7f4 0%, #e2efe9 100%);
+            border: 3px solid #a5d6a7;
+            border-radius: 24px;
+            padding: 12px 16px 14px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .items-block h3 {
+            color: #2e7d32;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #b8d8c8;
+            flex-shrink: 0;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #a8c8d8 0%, #7fa8c4 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 9px 24px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 5px 0 #5b8aa8, 0 8px 16px rgba(91,138,168,0.25);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #5b8aa8, 0 12px 20px rgba(91,138,168,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #5b8aa8, 0 4px 8px rgba(91,138,168,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #5b8aa8;
+            pointer-events: none;
+            filter: grayscale(0.3);
+        }
+
+        .btn.reset-btn {
+            background: linear-gradient(180deg, #e8b8b8 0%, #d99a9a 100%);
+            box-shadow: 0 5px 0 #b87a7a, 0 8px 16px rgba(200,140,120,0.25);
+        }
+        .btn.reset-btn:active { box-shadow: 0 1px 0 #b87a7a, 0 4px 8px rgba(200,140,120,0.2); }
+
+        .btn.screenshot-btn {
+            background: linear-gradient(180deg, #b8d8d0 0%, #8fc0b5 100%);
+            box-shadow: 0 5px 0 #6a9a8f, 0 8px 16px rgba(120,180,160,0.25);
+        }
+        .btn.screenshot-btn:active { box-shadow: 0 1px 0 #6a9a8f, 0 4px 8px rgba(120,180,160,0.2); }
+
+        .btn.fullscreen-btn {
+            background: linear-gradient(180deg, #c5b8e8 0%, #a898d8 100%);
+            box-shadow: 0 5px 0 #7a6aaa, 0 8px 16px rgba(140,120,200,0.25);
+        }
+        .btn.fullscreen-btn:active { box-shadow: 0 1px 0 #7a6aaa, 0 4px 8px rgba(140,120,200,0.2); }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            background: linear-gradient(180deg, #5b7a8f, #3a5a6a);
+            color: #fff;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            box-shadow: 0 15px 30px rgba(60,90,110,0.4);
+            z-index: 999;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            text-align: center;
+            border: 3px solid rgba(255,255,255,0.4);
+            max-width: 90vw;
+        }
+
+        .toast.hidden {
+            opacity: 0;
+            transform: translateX(-50%) translateY(30px) scale(0.9);
+        }
+
+        /* ===== ВИДЖЕТ ПОХВАЛЫ ===== */
+        .praise-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .praise-overlay.visible {
+            opacity: 1;
+        }
+
+        .praise-widget {
+            background: linear-gradient(160deg, #fff9c4 0%, #ffe082 50%, #ffcc80 100%);
+            border: 6px solid #fff;
+            border-radius: 40px;
+            padding: 36px 60px;
+            box-shadow: 0 20px 60px rgba(200,140,50,0.5), inset 0 0 40px rgba(255,255,255,0.6);
+            text-align: center;
+            transform: scale(0.6) rotate(-5deg);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 90vw;
+            position: relative;
+            z-index: 2;
+        }
+
+        .praise-overlay.visible .praise-widget {
+            transform: scale(1) rotate(0deg);
+        }
+
+        .praise-widget .praise-emoji {
+            font-size: 5rem;
+            margin-bottom: 10px;
+            display: block;
+            animation: praiseBounce 1.5s infinite ease-in-out;
+        }
+        @keyframes praiseBounce {
+            0%,100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .praise-widget .praise-text {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #6b4a1a;
+            letter-spacing: 1px;
+            line-height: 1.3;
+            text-shadow: 0 3px 0 rgba(255,255,255,0.8);
+        }
+
+        .praise-widget .praise-sub {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #8b6b4a;
+            margin-top: 12px;
+        }
+
+        /* ===== САЛЮТ ИЗ СМАЙЛИКОВ ===== */
+        .smile-salute {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .smile-particle {
+            position: absolute;
+            font-size: 2.4rem;
+            animation: smileFall 3s ease-in forwards;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        @keyframes smileFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(1.3);
+                opacity: 0.6;
+            }
+        }
+
+        /* ===== ФИНИШНЫЙ СЛАЙД ===== */
+        .finish-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(160deg, #a8e6cf 0%, #ffd3b6 50%, #ffaaa5 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 30px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .finish-screen.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .finish-inner {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 253, 248, 0.96);
+            border-radius: 40px;
+            padding: 44px 52px;
+            box-shadow: 0 25px 60px rgba(120, 90, 60, 0.3);
+            border: 4px solid #fff;
+            text-align: center;
+            position: relative;
+            animation: finishPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes finishPop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .finish-inner::before {
+            content: '🏆';
+            position: absolute;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4rem;
+            background: #fffdf8;
+            padding: 0 20px;
+            border-radius: 50%;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        .finish-title {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: #4a7a5a;
+            margin-top: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+            text-shadow: 0 3px 0 rgba(255,255,255,0.8);
+        }
+
+        .finish-emoji {
+            font-size: 4rem;
+            margin-bottom: 18px;
+            display: block;
+            animation: praiseBounce 1.8s infinite ease-in-out;
+        }
+
+        .finish-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #5a4a3a;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+
+        .finish-quote {
+            background: linear-gradient(160deg, #fff9c4 0%, #ffe082 100%);
+            border: 3px dashed #e8b84a;
+            border-radius: 24px;
+            padding: 24px 30px;
+            margin: 24px 0;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #6b4a1a;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .finish-quote::before {
+            content: '💡';
+            position: absolute;
+            top: -22px;
+            left: 24px;
+            font-size: 2.2rem;
+            background: #fffdf8;
+            padding: 0 10px;
+            border-radius: 50%;
+        }
+
+        .finish-btn {
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            background: linear-gradient(180deg, #7fc8a0 0%, #4ca878 100%);
+            border: none;
+            border-radius: 60px;
+            padding: 18px 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #357a56, 0 14px 25px rgba(53,122,86,0.4);
+            transition: all 0.12s ease;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+        }
+
+        .finish-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 11px 0 #357a56, 0 18px 30px rgba(53,122,86,0.45);
+        }
+
+        .finish-btn:active {
+            transform: translateY(6px) scale(1.02);
+            box-shadow: 0 2px 0 #357a56, 0 6px 12px rgba(53,122,86,0.3);
+        }
+
+        .reflection {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+            background: linear-gradient(160deg, #f0f7f4 0%, #e2efe9 100%);
+            padding: 10px 14px;
+            border-radius: 20px;
+            flex-wrap: wrap;
+            border: 2px solid #cde3d8;
+            box-shadow: 0 6px 16px rgba(120,160,140,0.12);
+            flex-shrink: 0;
+        }
+
+        .thread-choice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 2px solid #c8dae5;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #3a5a6a;
+            box-shadow: 0 4px 10px rgba(140,170,190,0.12);
+            transition: all 0.15s;
+        }
+
+        .thread-choice:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(140,170,190,0.2);
+        }
+
+        .thread-choice.selected {
+            background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 100%);
+            border-color: #e8b84a;
+        }
+
+        .thread {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15), inset -3px -3px 6px rgba(0,0,0,0.1), inset 3px 3px 6px rgba(255,255,255,0.5);
+            flex-shrink: 0;
+        }
+
+        .green-thread { background: radial-gradient(circle at 35% 30%, #a5d6a7, #4caf50); }
+        .yellow-thread { background: radial-gradient(circle at 35% 30%, #fff176, #ffc107); }
+        .red-thread { background: radial-gradient(circle at 35% 30%, #ef9a9a, #e57373); }
+
+        .fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .firework-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: fireworkAnim 1.6s ease-out forwards;
+        }
+
+        @keyframes fireworkAnim {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 1100px) {
+            .cards-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 800px) {
+            .sort-area { flex-wrap: wrap; overflow-y: auto; }
+            .room-card { flex: 1 1 100%; }
+            .praise-widget { padding: 24px 30px; }
+            .praise-widget .praise-text { font-size: 1.4rem; }
+            .praise-widget .praise-emoji { font-size: 3.5rem; }
+            .finish-inner { padding: 30px 24px; }
+            .finish-title { font-size: 1.7rem; }
+            .finish-text { font-size: 1rem; }
+            .finish-quote { font-size: 1rem; padding: 18px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ТИТУЛЬНЫЙ ЛИСТ ===== -->
+<div class="title-screen" id="titleScreen">
+    <div class="title-bubble" style="width:100px;height:100px;top:12%;left:8%;animation-duration:9s;"></div>
+    <div class="title-bubble" style="width:60px;height:60px;top:22%;right:12%;animation-duration:7s;animation-delay:1s;"></div>
+    <div class="title-bubble" style="width:140px;height:140px;bottom:12%;left:15%;animation-duration:11s;animation-delay:2s;"></div>
+    <div class="title-bubble" style="width:80px;height:80px;top:60%;right:18%;animation-duration:8s;animation-delay:0.5s;"></div>
+    <div class="title-bubble" style="width:50px;height:50px;bottom:30%;left:45%;animation-duration:6s;animation-delay:3s;"></div>
+
+    <div class="title-emoji">🧺</div>
+    <div class="title-name">Волшебная стирка</div>
+    <div class="title-buttons">
+        <button class="start-btn" id="startBtn">▶ НАЧАТЬ</button>
+        <button class="title-fullscreen-btn" id="titleFullscreenBtn">⛶ На весь экран</button>
+    </div>
+</div>
+
+<!-- ===== СЛАЙД СО СКАЗКОЙ ===== -->
+<div class="story-screen hidden" id="storyScreen">
+    <div class="story-screen-inner">
+        <h2>📖 История про Машу</h2>
+        <p>Решила девочка Маша устроить стирку. Маша была очень старательной, но, кажется, забыла составить план!</p>
+        <p>Сначала она собрала в спальне гору грязного белья и отнесла её в ванную. Но как только она собралась засыпать порошок, то вспомнила, что оставила его на кухне. Пришлось бежать через всю квартиру! Когда Маша вернулась и уже хотела нажать кнопку на стиральной машине, крышечка от порошка соскользнула и закатилась под раковину. Пришлось Маше опуститься на коленки и долго её искать.</p>
+        <p>Наконец, машина зажужжала! Пока шёл процесс стирки, Маша зачем-то побежала в дальнюю комнату за тазом, который ей совсем не понадобился. Когда бельё постирали и вытащили из машинки, Маша решила повесить его сушиться. Она начала развешивать, но не удержала простыню — та упала на пол, и пришлось перевешивать её снова. А потом Маша вспомнила, что утюг остался в шкафу в самом дальнем коридоре… И снова путь через всю квартиру!</p>
+        <p>К вечеру Маша была очень уставшей. Она посмотрела на свои следы и удивилась: её маршрут по квартире выглядел как запутанный клубок ниток! Маша бегала туда-сюда, тратила силы и время, потому что вещи не были под рукой.</p>
+        <p>Девочка улыбнулась и подумала: «В следующий раз я сначала соберу всё необходимое, чтобы не бегать по кругу». Ведь даже в домашних делах, как и в шахматах, сначала нужно всё продумать, а потом делать ход!</p>
+        <button class="story-btn" id="storyBtn">▶ ПРИСТУПИТЬ К ИГРЕ</button>
+    </div>
+</div>
+
+<!-- ===== ИГРА ===== -->
+<div class="game-container" id="gameContainer">
+    <h1>🧺 Волшебная стирка</h1>
+    <span class="subhead">Диаграмма «Спагетти»</span>
+
+    <div class="round-badge">
+        <span id="roundLabel">Раунд 1 · «Как было»</span>
+        <div class="timer-box">
+            ⏳ <span class="time" id="timerDisplay">07:00</span>
+        </div>
+    </div>
+
+    <div class="scene" id="scene">
+        <div class="play-area" id="playArea">
+            <div class="diagram-title">🗺️ Карта маршрута Маши</div>
+            <div class="diagram-canvas">
+                <canvas id="spaghettiCanvas" width="1400" height="360"></canvas>
+            </div>
+        </div>
+
+        <div class="sort-area" id="sortArea" style="display: none;">
+            <div class="room-card room-bathroom">
+                <h3>🚿 Ванная комната</h3>
+                <div class="room-content">
+                    <div class="washing-machine">
+                        <div class="machine-top">
+                            <div class="machine-drawer"></div>
+                            <div class="machine-knob"></div>
+                        </div>
+                        <div class="machine-drum"></div>
+                        <div class="machine-label">СТИРАЛЬНАЯ МАШИНА</div>
+                    </div>
+                    <div class="slots-row" id="bathroomSlots"></div>
+                </div>
+            </div>
+
+            <div class="room-card room-dryer">
+                <h3>👕 Постирочная комната</h3>
+                <div class="room-content">
+                    <div class="slots-row" id="dryerSlots" style="margin-top: 14px;"></div>
+                    <div style="text-align: center; margin-top: 10px; font-size: 1.8rem; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.15));">
+                        👕 🧦 👖
+                    </div>
+                    <div style="text-align: center; margin-top: 6px; font-size: 0.75rem; font-weight: 700; color: #bf6a00;">
+                        Здесь сушится и гладится бельё
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-card items-block">
+                <h3>📦 Предметы Маши — разложи их по местам!</h3>
+                <div class="items-pool" id="itemsPool"></div>
+            </div>
+        </div>
+
+        <div class="card-pool" id="cardPool">
+            <h3>📋 Шаги и потери</h3>
+            <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="actionBtn">▶ Начать игру</button>
+        <button class="btn reset-btn" id="resetBtn">🔄 Заново</button>
+        <button class="btn screenshot-btn" id="screenshotBtn">📸 Сохранить</button>
+        <button class="btn fullscreen-btn" id="fullscreenBtn">⛶ На весь экран</button>
+    </div>
+</div>
+
+<!-- ===== ФИНИШНЫЙ СЛАЙД ===== -->
+<div class="finish-screen" id="finishScreen">
+    <div class="finish-inner">
+        <span class="finish-emoji">🏆</span>
+        <h2 class="finish-title">🎉 Ура! Ты справился со всеми раундами! 🎉</h2>
+        <p class="finish-text">
+            🌟 Ты прошёл путь от запутанного клубка к ровной ниточке! 🌟<br>
+            Научился находить лишние шаги, раскладывать всё по местам и строить правильный маршрут.
+        </p>
+        <div class="finish-quote">
+            «Когда у каждой вещи есть своё место —<br>
+            ничего не нужно искать!<br>
+            А время и силы остаются на игры и веселье!» ✨
+        </div>
+        <button class="finish-btn" id="finishBtn">🔄 Играть снова</button>
+    </div>
+</div>
+
+<!-- ===== ВИДЖЕТ ПОХВАЛЫ ===== -->
+<div class="praise-overlay" id="praiseOverlay">
+    <div class="praise-widget">
+        <span class="praise-emoji" id="praiseEmoji">🌟</span>
+        <div class="praise-text" id="praiseText">Молодец!</div>
+        <div class="praise-sub" id="praiseSub"></div>
+    </div>
+</div>
+
+<!-- ===== САЛЮТ ===== -->
+<div class="smile-salute" id="smileSalute"></div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="fireworks" class="fireworks"></div>
+
+<script>
+    (function() {
+        // ---------- ЗВУКИ ----------
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function duckMusic() {
+            if (!bgAudio) return;
+            bgAudio.volume = 0.08;
+            clearTimeout(duckMusic._timeout);
+            duckMusic._timeout = setTimeout(() => {
+                bgAudio.volume = currentMusicVolume;
+            }, 900);
+        }
+
+        function playBell() {
+            initAudio();
+            duckMusic();
+            const now = audioCtx.currentTime;
+            [880, 1174, 1568].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.16, now + i*0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.06 + 0.5);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i*0.06);
+                osc.stop(now + i*0.06 + 0.5);
+            });
+        }
+
+        function playError() {
+            initAudio();
+            duckMusic();
+            const now = audioCtx.currentTime;
+            [220, 180].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now + i*0.15);
+                osc.frequency.exponentialRampToValueAtTime(100, now + i*0.15 + 0.2);
+                gain.gain.setValueAtTime(0.12, now + i*0.15);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.15 + 0.25);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i*0.15);
+                osc.stop(now + i*0.15 + 0.3);
+            });
+        }
+
+        function playClick() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = 700;
+            gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        function playPraiseSound() {
+            initAudio();
+            duckMusic();
+            const now = audioCtx.currentTime;
+            [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f;
+                gain.gain.setValueAtTime(0.16, now + i*0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.08 + 0.55);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i*0.08);
+                osc.stop(now + i*0.08 + 0.6);
+            });
+        }
+
+        function playFanfare() {
+            initAudio();
+            duckMusic();
+            const now = audioCtx.currentTime;
+            [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f;
+                gain.gain.setValueAtTime(0.12, now + i*0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.1 + 0.45);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i*0.1);
+                osc.stop(now + i*0.1 + 0.5);
+            });
+        }
+
+        function playAllFound() {
+            initAudio();
+            duckMusic();
+            const now = audioCtx.currentTime;
+            [659, 784, 1047, 1319, 1568].forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f;
+                gain.gain.setValueAtTime(0.15, now + i*0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.08 + 0.6);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i*0.08);
+                osc.stop(now + i*0.08 + 0.65);
+            });
+        }
+
+        // ---------- ФОНОВАЯ МУЗЫКА ----------
+        const bgAudio = new Audio('music.mp3');
+        bgAudio.loop = true;
+        bgAudio.volume = 0.35;
+        let currentMusicVolume = 0.35;
+        let bgMusicStarted = false;
+
+        function startBackgroundMusic() {
+            if (bgMusicStarted) {
+                bgAudio.play().catch(() => {});
+                return;
+            }
+            bgMusicStarted = true;
+            bgAudio.play().catch(err => {
+                console.warn('Музыка не запустилась автоматически:', err);
+            });
+        }
+
+        function setMusicVolume(v) {
+            currentMusicVolume = v;
+            bgAudio.volume = v;
+        }
+
+        function stopBackgroundMusic() {
+            bgAudio.pause();
+            bgAudio.currentTime = 0;
+            bgMusicStarted = false;
+        }
+
+        // ===== ДАННЫЕ =====
+        const allSteps = [
+            { id: 's1',  text: 'Собрала грязное бельё в спальне',                              img: 'step1.jpg',  isLoss: false, zone: 'bedroom',  from: 'bedroom' },
+            { id: 's2',  text: 'Отнесла бельё в ванную и положила в корзину',                   img: 'step2.jpg',  isLoss: false, zone: 'bathroom', from: 'bedroom' },
+            { id: 's3',  text: 'Вспомнила, что порошок остался на кухне — побежала за ним',      img: 'step3.jpg',  isLoss: false, zone: 'kitchen',  from: 'bathroom' },
+            { id: 's4',  text: 'Вернулась в ванную, загрузила бельё в машину',                  img: 'step4.jpg',  isLoss: false, zone: 'bathroom', from: 'kitchen' },
+            { id: 's5',  text: 'Насыпала порошок, но колпачок упал — искала под раковиной',      img: 'step5.jpg',  isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 's6',  text: 'Включила машину',                                               img: 'step6.jpg',  isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 's7',  text: 'Пока машина стирала, сходила в другую комнату за тазом',          img: 'step7.jpg',  isLoss: false, zone: 'bedroom',  from: 'bathroom' },
+            { id: 's8',  text: 'Достала бельё и повесила сушиться',                             img: 'step8.jpg',  isLoss: false, zone: 'dryer',    from: 'bedroom' },
+            { id: 's9',  text: 'Но одна простыня упала — пришлось перевешивать',                img: 'step9.jpg',  isLoss: false, zone: 'dryer',    from: 'dryer' },
+            { id: 's10', text: 'Погладила бельё',                                               img: 'step10.jpg', isLoss: false, zone: 'dryer',    from: 'dryer' },
+            { id: 's11', text: 'Вспомнила, что утюг стоит в шкафу в коридоре — сходила за ним',  img: 'step11.jpg', isLoss: false, zone: 'wardrobe', from: 'dryer' },
+            { id: 's12', text: 'Убрала бельё в шкаф',                                           img: 'step12.jpg', isLoss: false, zone: 'wardrobe', from: 'wardrobe' }
+        ];
+
+        const correctOrder = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s11','s10','s12'];
+        const storySteps = allSteps.filter(s => !s.isLoss);
+
+        const round2Steps = [
+            { id: 'r2_1',  text: 'Собрала бельё в спальне',                   img: 'step1.jpg',  isLoss: false },
+            { id: 'r2_2',  text: 'Отнесла в ванную, положила в корзину',       img: 'step2.jpg',  isLoss: false },
+            { id: 'r2_3',  text: 'Побежала на кухню за порошком',             img: 'step3.jpg',  isLoss: true  },
+            { id: 'r2_4',  text: 'Вернулась в ванную, загрузила машину',       img: 'step4.jpg',  isLoss: false },
+            { id: 'r2_5',  text: 'Искала колпачок под раковиной',             img: 'step5.jpg',  isLoss: true  },
+            { id: 'r2_6',  text: 'Включила машину',                           img: 'step6.jpg',  isLoss: false },
+            { id: 'r2_7',  text: 'Сходила в другую комнату за тазом',          img: 'step7.jpg',  isLoss: true  },
+            { id: 'r2_8',  text: 'Достала бельё, повесила сушиться',           img: 'step8.jpg',  isLoss: false },
+            { id: 'r2_9',  text: 'Перевешивала упавшую простыню',             img: 'step9.jpg',  isLoss: true  },
+            { id: 'r2_10', text: 'Сходила в коридор за утюгом',               img: 'step11.jpg', isLoss: true  },
+            { id: 'r2_11', text: 'Погладила бельё',                           img: 'step10.jpg', isLoss: false },
+            { id: 'r2_12', text: 'Убрала в шкаф',                             img: 'step12.jpg', isLoss: false }
+        ];
+
+        // ВАЖНО: в 4-м раунде «Погладила бельё» происходит в сушилке (там же, где и сушит)
+        const round4Steps = [
+            { id: 'r4_1', text: 'Собрала бельё в спальне',              img: 'step1.jpg',  isLoss: false, zone: 'bedroom',  from: 'bedroom' },
+            { id: 'r4_2', text: 'Отнесла в ванную, положила в корзину',  img: 'step2.jpg',  isLoss: false, zone: 'bathroom', from: 'bedroom' },
+            { id: 'r4_3', text: 'Загрузила машину',                      img: 'step4.jpg',  isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 'r4_4', text: 'Взяла порошок с полки',                 img: 'step13.jpg', isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 'r4_5', text: 'Насыпала порошок',                      img: 'step14.jpg', isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 'r4_6', text: 'Включила машину',                       img: 'step6.jpg',  isLoss: false, zone: 'bathroom', from: 'bathroom' },
+            { id: 'r4_7', text: 'Достала бельё, повесила сушиться',       img: 'step8.jpg',  isLoss: false, zone: 'dryer',    from: 'bathroom' },
+            { id: 'r4_8', text: 'Погладила бельё',                       img: 'step10.jpg', isLoss: false, zone: 'dryer',    from: 'dryer' },
+            { id: 'r4_9', text: 'Убрала в шкаф',                         img: 'step12.jpg', isLoss: false, zone: 'wardrobe', from: 'dryer' }
+        ];
+
+        const round4Losses = [
+            { id: 'r4_l1', text: 'Побежала на кухню за порошком',      img: 'step3.jpg',  isLoss: true },
+            { id: 'r4_l2', text: 'Искала колпачок под раковиной',       img: 'step5.jpg',  isLoss: true },
+            { id: 'r4_l3', text: 'Сходила в другую комнату за тазом',    img: 'step7.jpg',  isLoss: true },
+            { id: 'r4_l4', text: 'Перевешивала упавшую простыню',       img: 'step9.jpg',  isLoss: true },
+            { id: 'r4_l5', text: 'Сходила в коридор за утюгом',         img: 'step11.jpg', isLoss: true }
+        ];
+
+        const itemsData = [
+            { id: 'item_powder', name: 'Порошок', emoji: '🧴' },
+            { id: 'item_cap',    name: 'Колпачок', emoji: '🥛' },
+            { id: 'item_basin',  name: 'Таз', emoji: '🪣' },
+            { id: 'item_iron',   name: 'Утюг', emoji: '🔥' },
+            { id: 'item_board',  name: 'Гладильная доска', emoji: '🛹' },
+            { id: 'item_basket', name: 'Корзина для белья', emoji: '🧺' }
+        ];
+
+        const bathroomSlotsData = [
+            { id: 'slot_powder', label: 'Полка для порошка', hint: '🧴', accepts: 'item_powder' },
+            { id: 'slot_cap',    label: 'Место для колпачка', hint: '🥛', accepts: 'item_cap' },
+            { id: 'slot_basket', label: 'Корзина над машиной', hint: '🧺', accepts: 'item_basket' },
+            { id: 'slot_basin',  label: 'Место под машиной', hint: '🪣', accepts: 'item_basin' }
+        ];
+
+        const dryerSlotsData = [
+            { id: 'slot_iron',   label: 'Полка для утюга', hint: '🔥', accepts: 'item_iron' },
+            { id: 'slot_board',  label: 'Место для гладильной доски', hint: '🛹', accepts: 'item_board' }
+        ];
+
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        let cards = [];
+        let currentRound = 1;
+        let selectedCardId = null;
+        let lossFound = new Set();
+        let gameState = 'idle';
+        let reflectionSelected = null;
+        let storyProgress = 0;
+        let routeSegments = [];
+
+        let placedItems = new Set();
+        let selectedItemId = null;
+
+        let round4Progress = 0;
+
+        const canvas = document.getElementById('spaghettiCanvas');
+        const ctx = canvas.getContext('2d');
+        const cardsGrid = document.getElementById('cardsGrid');
+        const roundLabel = document.getElementById('roundLabel');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const actionBtn = document.getElementById('actionBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const screenshotBtn = document.getElementById('screenshotBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const titleFullscreenBtn = document.getElementById('titleFullscreenBtn');
+        const toast = document.getElementById('toast');
+        const playArea = document.getElementById('playArea');
+        const sortArea = document.getElementById('sortArea');
+        const cardPool = document.getElementById('cardPool');
+        const itemsPool = document.getElementById('itemsPool');
+        const bathroomSlots = document.getElementById('bathroomSlots');
+        const dryerSlots = document.getElementById('dryerSlots');
+        const fireworks = document.getElementById('fireworks');
+        const titleScreen = document.getElementById('titleScreen');
+        const storyScreen = document.getElementById('storyScreen');
+        const gameContainer = document.getElementById('gameContainer');
+        const startBtn = document.getElementById('startBtn');
+        const storyBtn = document.getElementById('storyBtn');
+        const praiseOverlay = document.getElementById('praiseOverlay');
+        const praiseEmoji = document.getElementById('praiseEmoji');
+        const praiseText = document.getElementById('praiseText');
+        const praiseSub = document.getElementById('praiseSub');
+        const smileSalute = document.getElementById('smileSalute');
+        const finishScreen = document.getElementById('finishScreen');
+        const finishBtn = document.getElementById('finishBtn');
+
+        let timerInterval = null;
+        let secondsLeft = 420;
+        let timerStarted = false;
+
+        // Координаты зон (проценты ширины/высоты)
+        // Глажка убрана — она происходит в сушилке (Маша там же гладит, где и сушит)
+        const zoneCoords = {
+            bedroom:  { px: 0.08, py: 0.25, emoji: '🛏️', name: 'Спальня' },
+            bathroom: { px: 0.26, py: 0.25, emoji: '🚿', name: 'Ванная' },
+            kitchen:  { px: 0.44, py: 0.25, emoji: '🍽️', name: 'Кухня' },
+            dryer:    { px: 0.62, py: 0.75, emoji: '🧺', name: 'Сушилка' },
+            wardrobe: { px: 0.38, py: 0.75, emoji: '🗄️', name: 'Шкаф' }
+        };
+
+        function coordOf(zoneKey) {
+            const c = zoneCoords[zoneKey];
+            if (!c) return { x: 0, y: 0 };
+            return { x: c.px * canvas.width, y: c.py * canvas.height };
+        }
+
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            playClick();
+            startBackgroundMusic();
+            setMusicVolume(0.35);
+            titleScreen.classList.add('hidden');
+            storyScreen.classList.remove('hidden');
+            setTimeout(() => setMusicVolume(0.15), 400);
+        });
+
+        storyBtn.addEventListener('click', () => {
+            initAudio();
+            playClick();
+            setMusicVolume(0.35);
+            storyScreen.classList.add('hidden');
+            gameContainer.classList.add('visible');
+            setTimeout(() => {
+                startRound1();
+            }, 500);
+        });
+
+        // ---------- ПОЛНОЭКРАННЫЙ РЕЖИМ ----------
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                const el = document.documentElement;
+                if (el.requestFullscreen) el.requestFullscreen().catch(err => console.warn(err));
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                else if (el.msRequestFullscreen) el.msRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+            }
+        }
+
+        fullscreenBtn.addEventListener('click', () => { initAudio(); playClick(); toggleFullscreen(); });
+        titleFullscreenBtn.addEventListener('click', () => { initAudio(); playClick(); toggleFullscreen(); });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                fullscreenBtn.textContent = '⛶ Выйти из полного экрана';
+                titleFullscreenBtn.textContent = '⛶ Выйти из полного экрана';
+            } else {
+                fullscreenBtn.textContent = '⛶ На весь экран';
+                titleFullscreenBtn.textContent = '⛶ На весь экран';
+            }
+            setTimeout(resizeCanvas, 150);
+        });
+
+        // ---------- ВИДЖЕТ ПОХВАЛЫ + САЛЮТ ----------
+        function showPraise(emoji, text, sub) {
+            praiseEmoji.textContent = emoji;
+            praiseText.innerHTML = text;
+            praiseSub.innerHTML = sub || '';
+            praiseOverlay.classList.add('visible');
+
+            const smiles = ['🎉','🌟','✨','🎈','🎊','⭐','💫','🌈','🍭','🎁','💖','🏆','🥳','😊','🤗','👏'];
+            const count = 45;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'smile-particle';
+                p.textContent = smiles[Math.floor(Math.random() * smiles.length)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = '-50px';
+                p.style.animationDelay = (Math.random() * 0.8) + 's';
+                p.style.fontSize = (1.6 + Math.random() * 1.8) + 'rem';
+                smileSalute.appendChild(p);
+                setTimeout(() => p.remove(), 4000);
+            }
+
+            playPraiseSound();
+
+            setTimeout(() => {
+                praiseOverlay.classList.remove('visible');
+            }, 3000);
+        }
+
+        function renderCards() {
+            cardsGrid.innerHTML = '';
+            cards.forEach(card => {
+                const el = document.createElement('div');
+                el.className = 'step-card';
+                if (card.isLoss && lossFound.has(card.id)) el.classList.add('loss');
+                if (selectedCardId === card.id) el.classList.add('selected');
+                el.dataset.id = card.id;
+                el.innerHTML = `<div class="card-image" style="background-image: url('${card.img}')"></div>`;
+                el.addEventListener('click', () => onCardClick(card, el));
+                cardsGrid.appendChild(el);
+            });
+        }
+
+        function renderSortItems() {
+            itemsPool.innerHTML = '';
+            const availableItems = itemsData.filter(it => !placedItems.has(it.id));
+            availableItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'item-card';
+                if (selectedItemId === item.id) el.classList.add('selected');
+                el.dataset.id = item.id;
+                el.innerHTML = `<span class="item-emoji">${item.emoji}</span>${item.name}`;
+                el.addEventListener('click', () => {
+                    initAudio();
+                    playClick();
+                    selectedItemId = item.id;
+                    renderSortItems();
+                    showToast(`Выбран предмет: ${item.name}. Теперь нажми на подходящее место.`);
+                });
+                itemsPool.appendChild(el);
+            });
+            if (availableItems.length === 0) {
+                itemsPool.innerHTML = '<div style="text-align:center;color:#7a9a8a;font-weight:700;padding:16px;grid-column:1/-1;">Все предметы разложены! 🎉</div>';
+            }
+        }
+
+        function renderSlots() {
+            bathroomSlots.innerHTML = '';
+            bathroomSlotsData.forEach(slot => bathroomSlots.appendChild(createSlotElement(slot)));
+            dryerSlots.innerHTML = '';
+            dryerSlotsData.forEach(slot => dryerSlots.appendChild(createSlotElement(slot)));
+        }
+
+        function createSlotElement(slot) {
+            const el = document.createElement('div');
+            el.className = 'slot';
+            const filledItem = itemsData.find(it => it.id === slot.accepts && placedItems.has(it.id));
+            if (filledItem) {
+                el.classList.add('filled');
+                el.innerHTML = `<span class="slot-hint">${filledItem.emoji}</span><span class="slot-label">${filledItem.name}</span>`;
+            } else {
+                el.innerHTML = `<span class="slot-hint">${slot.hint}</span><span class="slot-label">${slot.label}</span>`;
+            }
+            el.addEventListener('click', () => onSlotClick(slot, el));
+            return el;
+        }
+
+        function onSlotClick(slot, el) {
+            initAudio();
+            if (!selectedItemId) {
+                playError();
+                showToast('Сначала выбери предмет слева!');
+                return;
+            }
+            if (placedItems.has(slot.accepts)) {
+                playClick();
+                showToast('Это место уже занято.');
+                return;
+            }
+            if (selectedItemId === slot.accepts) {
+                placedItems.add(selectedItemId);
+                selectedItemId = null;
+                playBell();
+                showToast('✅ Верно! Предмет на своём месте.');
+                renderSortItems();
+                renderSlots();
+                if (placedItems.size === itemsData.length) {
+                    setTimeout(() => {
+                        playAllFound();
+                        showPraise('🎊', 'Все предметы на местах!', 'Маша больше не будет бегать!');
+                    }, 400);
+                }
+            } else {
+                el.classList.add('wrong');
+                setTimeout(() => el.classList.remove('wrong'), 500);
+                playError();
+                showToast('❌ Не подходит. Подумай, где эта вещь должна лежать.');
+            }
+        }
+
+        function onCardClick(card, el) {
+            initAudio();
+
+            if (gameState === 'round1') {
+                const expectedId = correctOrder[storyProgress];
+                if (card.id !== expectedId) {
+                    playError();
+                    showToast('❌ Не тот шаг! Сначала нужно выполнить предыдущий.');
+                    return;
+                }
+
+                playClick();
+                const fromCoord = coordOf(card.from);
+                const toCoord = coordOf(card.zone);
+                routeSegments.push({
+                    from: fromCoord,
+                    to: toCoord,
+                    zone: card.zone
+                });
+                storyProgress++;
+
+                el.classList.add('fade-out');
+                setTimeout(() => { el.style.display = 'none'; }, 400);
+
+                drawDiagram();
+                showToast(`✅ Шаг ${storyProgress}: ${card.text}`);
+
+                if (storyProgress === correctOrder.length) {
+                    setTimeout(() => {
+                        showPraise('🌟', 'Маршрут Маши построен!', 'Ты увидел все её шаги — какие запутанные! 🌀');
+                    }, 600);
+                }
+            } else if (gameState === 'round2') {
+                if (card.isLoss) {
+                    if (!lossFound.has(card.id)) {
+                        lossFound.add(card.id);
+                        playBell();
+                        showToast('🔔 Верно! Это потеря.');
+                        renderCards();
+                        drawDiagram();
+                        if (lossFound.size === 5) {
+                            setTimeout(() => {
+                                playAllFound();
+                                showPraise('🔍', 'Ты нашёл все потери!', 'Умница! Ни одна лишняя беготня не спряталась! 🕵️');
+                            }, 400);
+                        }
+                    } else {
+                        playClick();
+                        showToast('Уже отмечено');
+                    }
+                } else {
+                    playError();
+                    showToast('❌ Это не потеря, а важный шаг.');
+                }
+            } else if (gameState === 'round4') {
+                const expectedStep = round4Steps[round4Progress];
+                if (!expectedStep) {
+                    playClick();
+                    showToast('Маршрут уже построен!');
+                    return;
+                }
+                if (card.id !== expectedStep.id) {
+                    playError();
+                    if (card.isLoss) {
+                        showToast('❌ Это потеря! Она не должна быть в маршруте.');
+                    } else {
+                        showToast('❌ Не тот шаг! Сначала нужно выполнить предыдущий.');
+                    }
+                    return;
+                }
+                playClick();
+                const fromCoord = coordOf(card.from);
+                const toCoord = coordOf(card.zone);
+                routeSegments.push({
+                    from: fromCoord,
+                    to: toCoord,
+                    zone: card.zone
+                });
+                round4Progress++;
+                el.classList.add('fade-out');
+                setTimeout(() => { el.style.display = 'none'; }, 400);
+                drawDiagram();
+                showToast(`✅ Шаг ${round4Progress}: ${card.text}`);
+                if (round4Progress === round4Steps.length) {
+                    setTimeout(() => {
+                        playFanfare();
+                        launchFireworks();
+                        showPraise('🏆', 'Правильный маршрут построен!', 'Всё под рукой — Маша довольна! 💖');
+                        setTimeout(() => {
+                            finishGame();
+                        }, 3200);
+                    }, 400);
+                }
+            } else if (gameState === 'finished') {
+                playClick();
+            }
+        }
+
+        function launchFireworks() {
+            const colors = ['#ff7043', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ec407a', '#26c6da', '#ffa726'];
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            for (let burst = 0; burst < 5; burst++) {
+                const bx = cx + (Math.random() - 0.5) * 500;
+                const by = cy + (Math.random() - 0.5) * 300;
+                for (let i = 0; i < 30; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'firework-particle';
+                    const angle = (Math.PI * 2 * i) / 30;
+                    const dist = 60 + Math.random() * 120;
+                    const dx = Math.cos(angle) * dist;
+                    const dy = Math.sin(angle) * dist;
+                    p.style.setProperty('--dx', dx + 'px');
+                    p.style.setProperty('--dy', dy + 'px');
+                    p.style.left = bx + 'px';
+                    p.style.top = by + 'px';
+                    p.style.width = (4 + Math.random() * 6) + 'px';
+                    p.style.height = p.style.width;
+                    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    p.style.animationDelay = (burst * 0.15) + 's';
+                    fireworks.appendChild(p);
+                    setTimeout(() => p.remove(), 2000 + burst * 150);
+                }
+            }
+        }
+
+        // ===== ДИАГРАММА =====
+        function drawDiagram() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#fdfefd');
+            grad.addColorStop(1, '#f5faf8');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#e8f0ec';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 60) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 60) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+            }
+
+            // Значки комнат
+            Object.keys(zoneCoords).forEach(zoneKey => {
+                const c = zoneCoords[zoneKey];
+                const x = c.px * canvas.width;
+                const y = c.py * canvas.height;
+                const visited = routeSegments.some(seg => seg.zone === zoneKey);
+
+                const boxW = 110, boxH = 70;
+                ctx.fillStyle = visited ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)';
+                ctx.strokeStyle = visited ? '#7fb89a' : '#d0e5db';
+                ctx.lineWidth = visited ? 3 : 2;
+                ctx.beginPath();
+                ctx.roundRect(x - boxW/2, y - boxH/2, boxW, boxH, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '30px "Nunito", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(c.emoji, x, y - 8);
+
+                ctx.font = 'bold 12px "Nunito", sans-serif';
+                ctx.fillStyle = visited ? '#3a5a6a' : '#8ba3b5';
+                ctx.fillText(c.name, x, y + 22);
+            });
+
+            if ((currentRound === 1 || currentRound === 2 || currentRound === 4) && routeSegments.length > 0) {
+                routeSegments.forEach((seg, idx) => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = currentRound === 4 ? '#7fb89a' : '#d98a8a';
+                    ctx.lineWidth = currentRound === 4 ? 7 : 6;
+                    ctx.setLineDash(currentRound === 4 ? [] : [14, 9]);
+                    ctx.lineCap = 'round';
+                    ctx.shadowColor = currentRound === 4 ? 'rgba(127,184,154,0.55)' : 'rgba(217,138,138,0.35)';
+                    ctx.shadowBlur = currentRound === 4 ? 12 : 8;
+
+                    const mx = (seg.from.x + seg.to.x) / 2;
+                    const my = (seg.from.y + seg.to.y) / 2;
+                    const dx = seg.to.x - seg.from.x;
+                    const dy = seg.to.y - seg.from.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+                    const offset = currentRound === 4 ? 0 : (idx % 3 - 1) * 40;
+                    const cx = mx - dy / dist * offset;
+                    const cy = my + dx / dist * offset;
+
+                    ctx.moveTo(seg.from.x, seg.from.y);
+                    ctx.quadraticCurveTo(cx, cy, seg.to.x, seg.to.y);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                ctx.shadowBlur = 0;
+
+                // Кружки с номерами шагов
+                routeSegments.forEach((seg, idx) => {
+                    const z = coordOf(seg.zone);
+                    if (z) {
+                        ctx.beginPath();
+                        ctx.arc(z.x, z.y, 22, 0, Math.PI * 2);
+                        ctx.fillStyle = currentRound === 4 ? '#7fb89a' : '#d98a8a';
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 5;
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 20px "Nunito"';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(idx + 1, z.x, z.y + 1);
+                    }
+                });
+
+                if (currentRound === 2 && lossFound.size > 0) {
+                    ctx.font = 'bold 22px "Nunito"';
+                    ctx.fillStyle = '#c97a7a';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Найдено потерь: ' + lossFound.size + ' из 5', canvas.width - 24, 40);
+                }
+
+                if (currentRound === 4 && routeSegments.length > 0) {
+                    ctx.font = 'bold 22px "Nunito"';
+                    ctx.fillStyle = '#5a9a7a';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('✨ Правильный маршрут — всё под рукой!', canvas.width - 24, 40);
+                }
+            } else if (currentRound === 5) {
+                ctx.fillStyle = '#5b7a8f';
+                ctx.font = 'bold 32px "Nunito"';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎉 Молодцы! Игра завершена.', canvas.width / 2, canvas.height / 2);
+            }
+        }
+
+        function startTimer(seconds) {
+            if (timerStarted) return;
+            timerStarted = true;
+            stopTimer();
+            secondsLeft = seconds;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsLeft = Math.max(0, secondsLeft - 1);
+                updateTimerDisplay();
+                if (secondsLeft === 0) stopTimer();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(secondsLeft / 60);
+            const secs = secondsLeft % 60;
+            timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        function setRoundLabel(text) { roundLabel.textContent = text; }
+
+        function startRound1() {
+            currentRound = 1;
+            gameState = 'round1';
+            selectedCardId = null;
+            lossFound.clear();
+            routeSegments = [];
+            storyProgress = 0;
+            setRoundLabel('Раунд 1 · «Как было»');
+            actionBtn.textContent = '▶ Раунд 2: Найди потери';
+            startTimer(420);
+            playArea.style.display = 'flex';
+            sortArea.style.display = 'none';
+            cardPool.style.display = 'flex';
+            cards = shuffleArray(storySteps);
+            renderCards();
+            drawDiagram();
+            showToast('🎬 Выбирай шаги по порядку — маршрут Маши будет расти!');
+        }
+
+        function startRound2() {
+            currentRound = 2;
+            gameState = 'round2';
+            selectedCardId = null;
+            lossFound.clear();
+            setRoundLabel('Раунд 2 · «Найди потери»');
+            actionBtn.textContent = '▶ Раунд 3: Разложи по местам';
+            playArea.style.display = 'flex';
+            sortArea.style.display = 'none';
+            cardPool.style.display = 'flex';
+            cards = shuffleArray(round2Steps);
+            renderCards();
+            drawDiagram();
+            showToast('🔔 Нажми на карточку-потерю. Верно — колокольчик, нет — звук ошибки.');
+        }
+
+        function startRound3() {
+            currentRound = 3;
+            gameState = 'round3';
+            selectedCardId = null;
+            placedItems.clear();
+            selectedItemId = null;
+            setRoundLabel('Раунд 3 · «Разложи по местам»');
+            actionBtn.textContent = '▶ Раунд 4: Построй маршрут';
+            playArea.style.display = 'none';
+            sortArea.style.display = 'flex';
+            cardPool.style.display = 'none';
+            renderSortItems();
+            renderSlots();
+            showToast('🧴 Ванная и постирочная — разные комнаты! Разложи предметы правильно.');
+        }
+
+        function startRound4() {
+            currentRound = 4;
+            gameState = 'round4';
+            selectedCardId = null;
+            routeSegments = [];
+            round4Progress = 0;
+            setRoundLabel('Раунд 4 · «Построй правильный маршрут»');
+            actionBtn.textContent = '🏁 Завершить игру';
+            playArea.style.display = 'flex';
+            sortArea.style.display = 'none';
+            cardPool.style.display = 'flex';
+            const cardsForRound4 = [
+                ...round4Steps.map(s => ({ ...s, isLoss: false })),
+                ...round4Losses.map(s => ({ ...s, isLoss: true, zone: 'unknown', from: 'unknown' }))
+            ];
+            cards = shuffleArray(cardsForRound4);
+            renderCards();
+            drawDiagram();
+            showToast('✨ Теперь всё под рукой! Выбирай шаги по порядку — без потерь!');
+        }
+
+        function finishGame() {
+            gameState = 'finished';
+            currentRound = 5;
+            setRoundLabel('Игра завершена');
+            actionBtn.disabled = true;
+            stopTimer();
+            // Музыка НЕ останавливается — она продолжает играть на финишном слайде
+            finishScreen.classList.add('visible');
+        }
+
+        function resetGame() {
+            stopTimer();
+            stopBackgroundMusic();
+            timerStarted = false;
+            currentRound = 1;
+            gameState = 'idle';
+            selectedCardId = null;
+            lossFound.clear();
+            routeSegments = [];
+            storyProgress = 0;
+            placedItems.clear();
+            selectedItemId = null;
+            round4Progress = 0;
+            cards = shuffleArray(storySteps);
+            actionBtn.disabled = false;
+            actionBtn.textContent = '▶ Начать игру';
+            finishScreen.classList.remove('visible');
+            praiseOverlay.classList.remove('visible');
+            timerDisplay.textContent = '07:00';
+            setRoundLabel('Раунд 1 · «Как было»');
+            playArea.style.display = 'flex';
+            sortArea.style.display = 'none';
+            cardPool.style.display = 'flex';
+            renderCards();
+            drawDiagram();
+            showToast('Игра сброшена. Нажми «Начать игру».');
+        }
+
+        actionBtn.addEventListener('click', () => {
+            initAudio();
+            if (gameState === 'idle') startRound1();
+            else if (gameState === 'round1') startRound2();
+            else if (gameState === 'round2') startRound3();
+            else if (gameState === 'round3') startRound4();
+            else if (gameState === 'round4') finishGame();
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+
+        finishBtn.addEventListener('click', () => {
+            finishScreen.classList.remove('visible');
+            resetGame();
+            // Возвращаем к титульному листу
+            titleScreen.classList.remove('hidden');
+            gameContainer.classList.remove('visible');
+        });
+
+        screenshotBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'volshebnaya-stirka.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 Диаграмма сохранена!');
+            playBell();
+        });
+
+        document.querySelectorAll('.thread-choice').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.thread-choice').forEach(e => e.classList.remove('selected'));
+                el.classList.add('selected');
+                reflectionSelected = el.dataset.mood;
+                playClick();
+                showToast('Спасибо за ответ!');
+            });
+        });
+
+        function init() {
+            cards = shuffleArray(storySteps);
+            renderCards();
+            drawDiagram();
+            setRoundLabel('Раунд 1 · «Как было»');
+            timerDisplay.textContent = '07:00';
+            gameState = 'idle';
+            actionBtn.textContent = '▶ Начать игру';
+        }
+
+        init();
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const w = container.clientWidth - 12;
+            const h = container.clientHeight - 12;
+            canvas.width = w;
+            canvas.height = h;
+            drawDiagram();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+    })();
+</script>
+</body>
+</html>
